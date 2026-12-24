@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First Light</title>
+<meta name="description" content="A cypress lake that keeps your hours, with nine scenes from morning to night, clear and in rain.">
+<link rel="preload" href="fonts/radley-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-scene="night-clear">
+<main>
+  <section class="lake" aria-label="The lake">
+    <div class="plates" id="plates" aria-hidden="true"></div>
+    <canvas id="rain" aria-hidden="true"></canvas>
+
+    <div class="name">
+      <h1>First Light</h1>
+      <span class="reflection" aria-hidden="true">First Light</span>
+    </div>
+
+    <form class="hours" id="hours">
+      <p class="now"><output id="clock" for="time"></output> <span id="gator" aria-live="polite"></span></p>
+      <div class="row">
+        <label class="sr" for="time">Time of day</label>
+        <input id="time" type="range" min="0" max="1439" step="10" value="0">
+        <button type="button" id="weather" aria-pressed="false">Rain</button>
+        <button type="button" id="reset" hidden>Back to now</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="field" aria-labelledby="look">
+    <div class="intro">
+      <h2 id="look">Look for the alligator</h2>
+      <p>First Light is a cypress lake that keeps your hours. The light follows the clock, the rain comes and goes, and the alligator is rarely where you left it. Choose a picture to see it on the lake.</p>
+    </div>
+    <ul class="scenes" id="scenes"></ul>
+  </section>
+</main>
+
+<svg width="0" height="0" aria-hidden="true" focusable="false">
+  <filter id="ripple" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.006 0.11" numOctaves="2" seed="4"/>
+    <feDisplacementMap in="SourceGraphic" scale="16" xChannelSelector="R" yChannelSelector="A"/>
+    <feGaussianBlur stdDeviation="0.8 0.3"/>
+  </filter>
+</svg>
+<noscript><p class="noscript">The lake needs JavaScript to follow the time of day.</p></noscript>
+<script src="lake.js"></script>
+</body>
+</html>

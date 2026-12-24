@@ -1,0 +1,106 @@
+@font-face { font-family: Radley; src: url(fonts/radley-400.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url(fonts/alegreya-sans-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Alegreya Sans"; src: url(fonts/alegreya-sans-500.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+
+/* Every color is taken from the scene on the lake.
+   --name: the title, --deep: the water the page sinks into */
+body { --name: #e4ecfb; --mist: transparent; --deep: #050d1c; --glow: #b9cdf0; }
+body[data-scene="morning-clear"] { --name: #2c151e; --mist: rgb(255 214 170 / .85); --deep: #2b2d3c; --glow: #ffcf94; }
+body[data-scene="noon-clear"]    { --name: #081c38; --mist: rgb(214 232 250 / .85); --deep: #0f2c5c; --glow: #ffffff; }
+body[data-scene="dusk-clear"]    { --name: #22060f; --mist: rgb(255 164 74 / .85); --deep: #2c1622; --glow: #ffb15c; }
+body[data-scene="morning-rain"]  { --name: #111a21; --mist: rgb(186 198 207 / .8); --deep: #242c33; --glow: #dfe8ee; }
+body[data-scene="noon-rain"]     { --name: #0d151b; --mist: rgb(172 184 194 / .8); --deep: #1c242b; --glow: #dfe8ee; }
+body[data-scene="dusk-rain"]     { --name: #170c1a; --mist: rgb(170 158 176 / .8); --deep: #211824; --glow: #dccfe0; }
+
+* { box-sizing: border-box; }
+html { background: #050d1c; }
+body {
+  margin: 0;
+  background: var(--deep);
+  color: #fff;
+  font: 400 1.1875rem/1.5 "Alegreya Sans", "Gill Sans", sans-serif;
+  transition: background-color 1.6s;
+}
+h1, h2, p, ul { margin: 0; padding: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* The lake. --horizon is where the water meets the sky on screen;
+   55.5% is where it sits in the pictures. */
+.lake {
+  --horizon: 47svh;
+  --h: max(140svh, 54vw);
+  position: relative;
+  height: 100svh;
+  min-height: 34rem;
+  overflow: hidden;
+}
+.plates { position: absolute; left: 50%; top: calc(var(--horizon) - .555 * var(--h)); height: var(--h); aspect-ratio: 3078 / 1662; transform: translateX(calc(-50% - .052 * var(--h))); }
+.plates img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.6s ease-in-out; }
+.plates img.on { opacity: 1; }
+#rain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.lake::after { content: ""; position: absolute; inset: 74% 0 0; background: linear-gradient(transparent, var(--deep) 96%); pointer-events: none; }
+
+.name {
+  position: absolute;
+  left: 0; right: 0;
+  top: var(--horizon);
+  text-align: center;
+  font: 400 min(17.5vw, 12.5svh)/1 Radley, Georgia, serif;
+  letter-spacing: -.02em;
+  color: var(--name);
+  white-space: nowrap;
+  transition: color 1.6s;
+}
+.name h1, .reflection { position: absolute; left: 0; right: 0; font: inherit; }
+/* Mist on the waterline, so the letters read against the far trees */
+.name::before { content: ""; position: absolute; left: 50%; top: -1.05em; width: 6.4em; height: 1.7em; transform: translateX(-50%); background: radial-gradient(closest-side, var(--mist), transparent); transition: opacity 1.6s; }
+/* .19em is the space under the baseline, so the letters stand on the water */
+.name h1 { bottom: -.19em; }
+.reflection {
+  top: -.19em;
+  transform: scaleY(-1);
+  filter: url(#ripple);
+  opacity: .55;
+  user-select: none;
+  -webkit-mask: linear-gradient(transparent 12%, #000 85%);
+  mask: linear-gradient(transparent 12%, #000 85%);
+}
+
+.hours { position: absolute; z-index: 1; left: 50%; bottom: max(1.75rem, env(safe-area-inset-bottom)); width: min(42rem, 100% - 2.5rem); transform: translateX(-50%); }
+.now { margin-bottom: .5rem; text-wrap: balance; }
+.now output { font-weight: 500; margin-right: .35em; font-variant-numeric: lining-nums; }
+.row { display: flex; align-items: center; gap: .75rem; }
+input[type="range"] { flex: 1; min-width: 0; height: 2.75rem; margin: 0; appearance: none; background: none; cursor: grab; }
+input[type="range"]:active { cursor: grabbing; }
+input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: rgb(255 255 255 / .6); }
+input[type="range"]::-moz-range-track { height: 2px; background: rgb(255 255 255 / .6); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; width: 1.75rem; height: 1.75rem; margin-top: calc(1px - .875rem); border-radius: 50%; background: var(--glow); box-shadow: 0 0 1.5rem var(--glow); }
+input[type="range"]::-moz-range-thumb { width: 1.75rem; height: 1.75rem; border: 0; border-radius: 50%; background: var(--glow); box-shadow: 0 0 1.5rem var(--glow); }
+button { font: inherit; color: inherit; cursor: pointer; }
+.row button { flex: none; min-height: 2.75rem; padding: 0 1.1rem; border: 1px solid rgb(255 255 255 / .6); border-radius: 2rem; background: rgb(0 0 0 / .28); }
+.row button[aria-pressed="true"] { background: #fff; color: #17212a; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+
+.field { max-width: 76rem; margin: auto; padding: clamp(4rem, 10vw, 7.5rem) 1.25rem 6rem; }
+.intro { max-width: 34rem; margin-bottom: 3rem; }
+h2 { font: 400 clamp(2.1rem, 5vw, 3.25rem)/1.08 Radley, Georgia, serif; letter-spacing: -.01em; margin-bottom: 1rem; text-wrap: balance; }
+/* Rows are day, night, and daytime rain */
+.scenes { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.25rem 1.25rem; }
+.scenes button { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
+.scenes img { display: block; width: 100%; height: auto; aspect-ratio: 720 / 484; }
+.scenes button[aria-pressed="true"] img { outline: 3px solid var(--glow); outline-offset: 4px; }
+.scenes strong { display: block; margin-top: .75rem; font-weight: 500; }
+.scenes .where { display: block; line-height: 1.35; color: rgb(255 255 255 / .82); }
+.noscript { padding: 1.25rem; }
+
+@media (max-width: 52rem) {
+  .scenes { grid-template-columns: 1fr 1fr; }
+  .scenes li:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 36rem) {
+  .row { flex-wrap: wrap; }
+  input[type="range"] { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  body, .name, .plates img { transition: none; }
+}
